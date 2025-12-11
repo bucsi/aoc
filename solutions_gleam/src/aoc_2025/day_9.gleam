@@ -1,12 +1,10 @@
 import gleam/dict
 import gleam/int
-import gleam/io
 import gleam/list
 import gleam/string
-import helpers/unsafe_float
 import helpers/unsafe_int
 import helpers/unsafe_list
-import input
+import helpers/unsafe_result
 
 import helpers.{Coord, get_x, get_y}
 
@@ -46,15 +44,50 @@ pub fn pt_2(input: List(helpers.Coord(Int))) {
   let min_y = input |> list.map(get_y) |> unsafe_list.reduce(int.min)
   let max_y = input |> list.map(get_y) |> unsafe_list.reduce(int.max)
 
+  echo "building tilemap..."
   let tilemap =
     build_tilemap(min_x, max_x, min_y, max_y)
     |> add_red_tiles(input)
     |> add_green_tiles_vertical(min_x, max_x, min_y, max_y)
-    |> fn(tpl) { tpl.0 }
     |> add_green_tiles_horizontal(min_x, max_x, min_y, max_y)
-    |> fn(tpl) { tpl.0 }
-    |> grid_to_string(min_x, max_x, min_y, max_y)
-    |> io.println
+
+  echo "tilemap built."
+
+  use max_area, #(p, q) <- list.fold(list.combination_pairs(input), 0)
+  case
+    { rectangle_side_a(p, q) + 1 } * { rectangle_side_b(p, q) + 1 },
+    get_rectangle_cells(tilemap, p, q) |> list.all(validate_pt2)
+  {
+    area, True if area > max_area -> area
+
+    _, _ -> max_area
+  }
+}
+
+fn get_rectangle_cells(
+  tilemap: dict.Dict(helpers.Coord(Int), a),
+  p: helpers.Coord(Int),
+  q: helpers.Coord(Int),
+) -> List(#(helpers.Coord(Int), Result(a, Nil))) {
+  let x_start = min_x(p, q)
+  let x_end = max_x(p, q)
+  let y_start = min_y(p, q)
+  let y_end = max_y(p, q)
+
+  {
+    use x <- list.map(list.range(x_start, x_end))
+    use y <- list.map(list.range(y_start, y_end))
+    #(Coord(x, y), tilemap |> dict.get(Coord(x, y)))
+  }
+  |> list.flatten
+}
+
+fn validate_pt2(item) {
+  let #(coord, tile) = item
+  case tile {
+    Ok(Green) | Ok(Red) -> True
+    _ -> False
+  }
 }
 
 pub type Tile {
@@ -81,79 +114,63 @@ fn grid_to_string(tilemap, row_start, row_end, col_start, col_end) {
 }
 
 fn add_green_tiles_vertical(tilemap, row_start, row_end, col_start, col_end) {
-  use #(tilemap, paint), row <- list.fold(list.range(row_start, row_end), #(
-    tilemap,
-    White,
-  ))
-  echo #("new line, paint is", paint)
-  use #(tilemap, paint), col <- list.fold(list.range(col_start, col_end), #(
-    tilemap,
-    paint,
-  ))
-  let coord = Coord(row, col)
-  let old = tilemap |> dict.get(coord)
-  #(coord, tilemap |> dict.get(coord), paint)
-  |> echo
-  let #(tilemap, paint) = case tilemap |> dict.get(coord), paint {
-    Ok(White), White -> #(tilemap, paint)
-    Ok(White), Green -> #(tilemap |> dict.insert(coord, paint), paint)
-    Ok(Red), White | Ok(Green), White -> #(tilemap, Green)
-    Ok(Red), Green | Ok(Green), Green -> #(tilemap, White)
-    ot, her -> {
-      echo #(ot, her)
-      panic
-    }
+  let list_of_tiles_horizontal = {
+    use row <- list.map(list.range(row_start, row_end))
+    use col <- list.map(list.range(col_start, col_end))
+    #(
+      Coord(row, col),
+      tilemap |> dict.get(Coord(row, col)) |> unsafe_result.unwrap,
+    )
   }
-  #(coord, tilemap |> dict.get(coord), paint) |> echo
-  tilemap
-  |> grid_to_string(row_start, row_end, col_start, col_end)
-  |> io.println
 
-  io.println("-------------------------")
-  let assert Ok(_) = input.input("")
-
-  #(tilemap, paint)
+  list_of_tiles_horizontal
+  |> list.map(list.chunk(_, fn(tpl) { tpl.1 }))
+  |> list.map(drop_white_tiles)
+  |> list.flatten
+  |> list.flatten
+  |> list.fold(tilemap, fn(tilemap, tpl) {
+    let #(coord, tile) = tpl
+    case tile {
+      Red | Green -> tilemap
+      White -> tilemap |> dict.insert(coord, Green)
+    }
+  })
 }
 
 fn add_green_tiles_horizontal(tilemap, row_start, row_end, col_start, col_end) {
-  use #(tilemap, paint), col <- list.fold(list.range(col_start, col_end), #(
-    tilemap,
-    White,
-  ))
-  echo #("new line, paint is", paint)
-  // here is the bug: for some reason at the start of iteration paing is Green
-  // idea: collect verticals / horizontals as a list, chunk them by color
-  // [. . . # X X . . X . .] |> chunk(by: fn(n) { n % 2 })
-  // -> [[. . .], [#], [X X], [. .], [X] [. .]]
-  // then take until it's not a list of white
-  // then drop until it's not a list of white
-  // set the rest to green
-  // use In/Out instead of green
-  use #(tilemap, paint), row <- list.fold(list.range(row_start, row_end), #(
-    tilemap,
-    paint,
-  ))
-  let coord = Coord(row, col)
-  #(coord, tilemap |> dict.get(coord), paint) |> echo
-  let #(tilemap, paint) = case tilemap |> dict.get(coord), paint {
-    Ok(White), White -> #(tilemap, paint)
-    Ok(White), Green -> #(tilemap |> dict.insert(coord, paint), paint)
-    Ok(Red), White | Ok(Green), White -> #(tilemap, Green)
-    Ok(Red), Green | Ok(Green), Green -> #(tilemap, White)
-    ot, her -> {
-      echo #(coord, ot, her)
-      panic
-    }
+  let list_of_tiles_horizontal = {
+    use col <- list.map(list.range(col_start, col_end))
+    use row <- list.map(list.range(row_start, row_end))
+    #(
+      Coord(row, col),
+      tilemap |> dict.get(Coord(row, col)) |> unsafe_result.unwrap,
+    )
   }
-  #(coord, tilemap |> dict.get(coord), paint) |> echo
-  tilemap
-  |> grid_to_string(row_start, row_end, col_start, col_end)
-  |> io.println
 
-  io.println("-------------------------")
-  let assert Ok(_) = input.input("")
+  list_of_tiles_horizontal
+  |> list.map(list.chunk(_, fn(tpl) { tpl.1 }))
+  |> list.map(drop_white_tiles)
+  |> list.flatten
+  |> list.flatten
+  |> list.fold(tilemap, fn(tilemap, tpl) {
+    let #(coord, tile) = tpl
+    case tile {
+      Red | Green -> tilemap
+      White -> tilemap |> dict.insert(coord, Green)
+    }
+  })
+}
 
-  #(tilemap, paint)
+fn drop_white_tiles(tiles: List(List(#(helpers.Coord(Int), Tile)))) {
+  tiles
+  |> list.drop_while(fn(tiles) {
+    tiles |> list.map(fn(tpl) { tpl.1 }) |> list.all(helpers.eq(_, White))
+  })
+  |> list.reverse()
+  |> list.drop_while(fn(tiles) {
+    tiles |> list.map(fn(tpl) { tpl.1 }) |> list.all(helpers.eq(_, White))
+  })
+  |> list.reverse()
 }
 
 fn add_red_tiles(tilemap, red_tiles) {
