@@ -83,7 +83,7 @@ fn get_rectangle_cells(
 }
 
 fn validate_pt2(item) {
-  let #(coord, tile) = item
+  let #(_coord, tile) = item
   case tile {
     Ok(Green) | Ok(Red) -> True
     _ -> False
@@ -94,23 +94,6 @@ pub type Tile {
   White
   Red
   Green
-}
-
-fn grid_to_string(tilemap, row_start, row_end, col_start, col_end) {
-  {
-    use row <- list.map(list.range(row_start, row_end))
-    {
-      use col <- list.map(list.range(col_start, col_end))
-      case tilemap |> dict.get(Coord(row, col)) {
-        Ok(White) -> "."
-        Ok(Green) -> "X"
-        Ok(Red) -> "#"
-        _ -> panic
-      }
-    }
-    |> string.join(" ")
-  }
-  |> string.join("\n")
 }
 
 fn add_green_tiles_vertical(tilemap, row_start, row_end, col_start, col_end) {
