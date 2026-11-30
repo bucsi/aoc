@@ -1,5 +1,6 @@
 import gleam/dict
 import gleam/function
+import gleam/int
 import gleam/list
 import gleam/result
 
@@ -31,18 +32,26 @@ fn char_to_cell(char: String) {
 pub fn pt_1(input: helpers.ParsedGrid(Cell)) {
   let helpers.GridResult(map, rows, cols) = input
 
-  list.map(list.range(0, rows), fn(i) {
-    list.map(list.range(0, cols), fn(j) {
-      case map |> dict.get(Coord(i, j)) {
-        Ok(Roll) ->
-          neighbors(map, i, j)
-          |> can_be_moved
-        // |> echo as "can be moved"
-        _ -> False
-      }
-    })
-    // |> dump
-  })
+  list.map(
+    int.range(from: 0, to: rows + 1, with: [], run: list.prepend)
+      |> list.reverse,
+    fn(i) {
+      list.map(
+        int.range(from: 0, to: cols + 1, with: [], run: list.prepend)
+          |> list.reverse,
+        fn(j) {
+          case map |> dict.get(Coord(i, j)) {
+            Ok(Roll) ->
+              neighbors(map, i, j)
+              |> can_be_moved
+            // |> echo as "can be moved"
+            _ -> False
+          }
+        },
+      )
+      // |> dump
+    },
+  )
   |> list.flatten
   |> list.filter(function.identity)
   |> list.length
@@ -96,19 +105,27 @@ fn remove_rolls_that_can_be_moved(
 ) -> #(dict.Dict(Coord(Int), Cell), Int) {
   let #(map, total_removed) = map_and_total_removed
   let can_be_removed_map =
-    list.map(list.range(0, rows), fn(i) {
-      list.map(list.range(0, cols), fn(j) {
-        case map |> dict.get(Coord(i, j)) {
-          Ok(Roll) ->
-            neighbors(map, i, j)
-            |> can_be_moved
-          // |> echo as "can be moved"
-          _ -> False
-        }
-      })
-      |> list.index_map(fn(v, i) { #(i, v) })
-      |> dict.from_list
-    })
+    list.map(
+      int.range(from: 0, to: rows + 1, with: [], run: list.prepend)
+        |> list.reverse,
+      fn(i) {
+        list.map(
+          int.range(from: 0, to: cols + 1, with: [], run: list.prepend)
+            |> list.reverse,
+          fn(j) {
+            case map |> dict.get(Coord(i, j)) {
+              Ok(Roll) ->
+                neighbors(map, i, j)
+                |> can_be_moved
+              // |> echo as "can be moved"
+              _ -> False
+            }
+          },
+        )
+        |> list.index_map(fn(v, i) { #(i, v) })
+        |> dict.from_list
+      },
+    )
     |> list.index_map(fn(v, i) { #(i, v) })
     |> dict.from_list
 
@@ -124,8 +141,16 @@ fn remove_rolls_that_can_be_moved(
     }
 
   let new_map = {
-    use new_map, i <- list.fold(list.range(0, rows), dict.new())
-    use new_map, j <- list.fold(list.range(0, cols), new_map)
+    use new_map, i <- list.fold(
+      int.range(from: 0, to: rows + 1, with: [], run: list.prepend)
+        |> list.reverse,
+      dict.new(),
+    )
+    use new_map, j <- list.fold(
+      int.range(from: 0, to: cols + 1, with: [], run: list.prepend)
+        |> list.reverse,
+      new_map,
+    )
     let coord = Coord(i, j)
     // |> echo as "checking coord"
     let assert Ok(cell) = map |> dict.get(coord) as "Could not get cell"

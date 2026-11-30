@@ -1,5 +1,6 @@
 import gleam/bool
 import gleam/dict
+import gleam/int
 import gleam/list
 import gleam/option
 
@@ -20,12 +21,20 @@ pub fn pt_1(input: helpers.ParsedGrid(Cell)) {
   let helpers.GridResult(manifold, rows:, cols:) = input
   // manifold |> print_manifold(rows, cols) |> io.println
   {
-    use state, row <- list.fold(list.range(0, rows), #(0, manifold))
+    use state, row <- list.fold(
+      int.range(from: 0, to: rows + 1, with: [], run: list.prepend)
+        |> list.reverse,
+      #(0, manifold),
+    )
     let #(_split_count, _manifold) = state
     use <- bool.guard(when: row > rows, return: state)
     // manifold |> print_manifold(rows, cols) |> io.println
     // io.println("-------------------------------")
-    use #(split_count, manifold), col <- list.fold(list.range(0, cols), state)
+    use #(split_count, manifold), col <- list.fold(
+      int.range(from: 0, to: cols + 1, with: [], run: list.prepend)
+        |> list.reverse,
+      state,
+    )
     case manifold |> dict.get(Coord(row, col)) {
       Ok(Beam(_)) -> #(
         split_count,
@@ -54,9 +63,9 @@ pub fn pt_1(input: helpers.ParsedGrid(Cell)) {
 
 // fn print_manifold(manifold, rows, cols) {
 //   {
-//     use row <- list.map(list.range(0, rows))
+//     use row <- list.map(int.range(from: 0, to: rows + 1, with: [], run: list.prepend) |> list.reverse)
 //     {
-//       use col <- list.map(list.range(0, cols))
+//       use col <- list.map(int.range(from: 0, to: cols + 1, with: [], run: list.prepend) |> list.reverse)
 //       case manifold |> dict.get(Coord(row, col)) {
 //         Ok(Beam(Pt1)) -> "|"
 //         Ok(Beam(Pt2(value:))) -> {
@@ -86,12 +95,20 @@ pub fn pt_2(input: helpers.ParsedGrid(Cell)) {
   let helpers.GridResult(manifold, rows:, cols:) = input
 
   let manifold = {
-    use state, row <- list.fold(list.range(0, rows), manifold)
+    use state, row <- list.fold(
+      int.range(from: 0, to: rows + 1, with: [], run: list.prepend)
+        |> list.reverse,
+      manifold,
+    )
     let manifold = state
     use <- bool.guard(when: row > rows, return: state)
     // manifold |> print_manifold(rows, cols) |> io.println
     // io.println("-------------------------------")
-    use manifold, col <- list.fold(list.range(0, cols), manifold)
+    use manifold, col <- list.fold(
+      int.range(from: 0, to: cols + 1, with: [], run: list.prepend)
+        |> list.reverse,
+      manifold,
+    )
     case manifold |> dict.get(Coord(row, col)) {
       Ok(Beam(Pt2(value:))) ->
         manifold
@@ -110,7 +127,11 @@ pub fn pt_2(input: helpers.ParsedGrid(Cell)) {
     }
   }
 
-  use sum, col <- list.fold(list.range(0, cols), 0)
+  use sum, col <- list.fold(
+    int.range(from: 0, to: cols + 1, with: [], run: list.prepend)
+      |> list.reverse,
+    0,
+  )
   case manifold |> dict.get(Coord(rows, col)) {
     Ok(Beam(Pt2(value:))) -> sum + value
     _ -> sum

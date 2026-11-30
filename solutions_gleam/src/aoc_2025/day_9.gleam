@@ -75,8 +75,14 @@ fn get_rectangle_cells(
   let y_end = max_y(p, q)
 
   {
-    use x <- list.map(list.range(x_start, x_end))
-    use y <- list.map(list.range(y_start, y_end))
+    use x <- list.map(
+      int.range(from: x_start, to: x_end + 1, with: [], run: list.prepend)
+      |> list.reverse,
+    )
+    use y <- list.map(
+      int.range(from: y_start, to: y_end + 1, with: [], run: list.prepend)
+      |> list.reverse,
+    )
     #(Coord(x, y), tilemap |> dict.get(Coord(x, y)))
   }
   |> list.flatten
@@ -98,8 +104,14 @@ pub type Tile {
 
 fn add_green_tiles_vertical(tilemap, row_start, row_end, col_start, col_end) {
   let list_of_tiles_horizontal = {
-    use row <- list.map(list.range(row_start, row_end))
-    use col <- list.map(list.range(col_start, col_end))
+    use row <- list.map(
+      int.range(from: row_start, to: row_end + 1, with: [], run: list.prepend)
+      |> list.reverse,
+    )
+    use col <- list.map(
+      int.range(from: col_start, to: col_end + 1, with: [], run: list.prepend)
+      |> list.reverse,
+    )
     #(
       Coord(row, col),
       tilemap |> dict.get(Coord(row, col)) |> unsafe_result.unwrap,
@@ -122,8 +134,14 @@ fn add_green_tiles_vertical(tilemap, row_start, row_end, col_start, col_end) {
 
 fn add_green_tiles_horizontal(tilemap, row_start, row_end, col_start, col_end) {
   let list_of_tiles_horizontal = {
-    use col <- list.map(list.range(col_start, col_end))
-    use row <- list.map(list.range(row_start, row_end))
+    use col <- list.map(
+      int.range(from: col_start, to: col_end + 1, with: [], run: list.prepend)
+      |> list.reverse,
+    )
+    use row <- list.map(
+      int.range(from: row_start, to: row_end + 1, with: [], run: list.prepend)
+      |> list.reverse,
+    )
     #(
       Coord(row, col),
       tilemap |> dict.get(Coord(row, col)) |> unsafe_result.unwrap,
@@ -162,8 +180,16 @@ fn add_red_tiles(tilemap, red_tiles) {
 }
 
 fn build_tilemap(row_start, row_end, col_start, col_end) {
-  use tilemap, row <- list.fold(list.range(row_start, row_end), dict.new())
-  use tilemap, col <- list.fold(list.range(col_start, col_end), tilemap)
+  use tilemap, row <- list.fold(
+    int.range(from: row_start, to: row_end + 1, with: [], run: list.prepend)
+      |> list.reverse,
+    dict.new(),
+  )
+  use tilemap, col <- list.fold(
+    int.range(from: col_start, to: col_end + 1, with: [], run: list.prepend)
+      |> list.reverse,
+    tilemap,
+  )
   tilemap |> dict.insert(Coord(row, col), White)
 }
 

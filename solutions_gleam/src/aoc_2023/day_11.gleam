@@ -32,9 +32,9 @@ pub fn pt_1(input: String) {
   let _row_length = glearray.length(array |> at(0)) - 1
   // todo
   // let map =
-  //   list.range(0, col_length)
+  //   int.range(from: 0, to: col_length + 1, with: [], run: list.prepend) |> list.reverse
   //   |> list.fold(from: dict.new(), with: fn(map, col) {
-  //     list.range(0, row_length)
+  //     int.range(from: 0, to: row_length + 1, with: [], run: list.prepend) |> list.reverse
   //     |> list.fold(from: map, with: fn(map, row) {
   //       let item = array |> at(col) |> at(row)
   //       io.debug(item)
@@ -44,7 +44,7 @@ pub fn pt_1(input: String) {
 }
 
 // fn create_empty_row(row_length) {
-//   list.range(0, row_length)
+//   int.range(from: 0, to: row_length + 1, with: [], run: list.prepend) |> list.reverse
 //   |> list.map(fn(_) { Empty })
 //   |> glearray.from_list
 // }

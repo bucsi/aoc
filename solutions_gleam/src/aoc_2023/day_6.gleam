@@ -45,7 +45,8 @@ pub fn pt_1(input: String) {
 }
 
 fn count_possible_wins(race: Race) -> Int {
-  list.range(1, race.duration)
+  int.range(from: 1, to: race.duration + 1, with: [], run: list.prepend)
+  |> list.reverse
   |> list.map(fn(hold) {
     let speed = calculate_speed(hold)
     let distance = calculate_travel(race.duration - hold, speed)

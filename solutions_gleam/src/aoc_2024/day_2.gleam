@@ -59,10 +59,14 @@ fn has_safe_version(row: List(Int)) -> Bool {
   let length = list.length(row)
   [
     is_safe(row),
-    ..list.map(list.range(0, length), fn(i) {
-      is_valid_with_skip(row, i)
-      |> fn(acc: Accumulator) { acc.valid }
-    })
+    ..list.map(
+      int.range(from: 0, to: length + 1, with: [], run: list.prepend)
+        |> list.reverse,
+      fn(i) {
+        is_valid_with_skip(row, i)
+        |> fn(acc: Accumulator) { acc.valid }
+      },
+    )
   ]
   |> list.any(fn(b) { b == True })
 }

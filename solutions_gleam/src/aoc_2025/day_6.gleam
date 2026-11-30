@@ -39,7 +39,10 @@ pub fn pt_1(input: String) {
   }
 
   {
-    use col <- list.map(list.range(0, cols))
+    use col <- list.map(
+      int.range(from: 0, to: cols + 1, with: [], run: list.prepend)
+      |> list.reverse,
+    )
     let operation = get_col_operation(homework, col, rows)
     get_col_values(homework, col, rows) |> list.reduce(operation)
   }
@@ -52,7 +55,10 @@ fn get_col_values(
   col: Int,
   max_rows: Int,
 ) -> List(Int) {
-  use row <- list.map(list.range(0, max_rows - 1))
+  use row <- list.map(
+    int.range(from: 0, to: max_rows, with: [], run: list.prepend)
+    |> list.reverse,
+  )
   let assert Ok(Number(value:)) = dict |> dict.get(Coord(row, col))
   value
 }
@@ -82,7 +88,10 @@ pub fn pt_2(input: String) {
     helpers.parse_grid(input, "\n", "", function.identity)
 
   {
-    use col <- list.map(list.range(0, cols))
+    use col <- list.map(
+      int.range(from: 0, to: cols + 1, with: [], run: list.prepend)
+      |> list.reverse,
+    )
     case get_col_operation_pt2(grid, col, rows) {
       Ok(operation) ->
         perform_operation_until_end_of_current_block(
@@ -107,7 +116,8 @@ fn perform_operation_until_end_of_current_block(
 ) {
   let #(running_sum, numbers_not_summed) = {
     use #(_, current_numbers), col <- list.fold_until(
-      list.range(col, max_cols),
+      int.range(from: col, to: max_cols + 1, with: [], run: list.prepend)
+        |> list.reverse,
       #(0, []),
     )
     case get_line(grid, col, max_rows) {
@@ -125,7 +135,10 @@ fn perform_operation_until_end_of_current_block(
 
 fn get_line(grid, col, max_rows) -> Result(Int, Nil) {
   {
-    use row <- list.map(list.range(0, max_rows - 1))
+    use row <- list.map(
+      int.range(from: 0, to: max_rows, with: [], run: list.prepend)
+      |> list.reverse,
+    )
     let assert Ok(value) = grid |> dict.get(Coord(row, col))
     value
   }

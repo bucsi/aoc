@@ -1,3 +1,4 @@
+import gleam/int
 import gleam/list
 import gleam/string
 
@@ -78,7 +79,8 @@ pub fn rotate_dial_pt2_dumb(
   }
 
   use #(currently_at, passed_over_zero), _ <- list.fold(
-    list.range(0, distance - 1),
+    int.range(from: 0, to: distance, with: [], run: list.prepend)
+      |> list.reverse,
     #(at, 0),
   )
 

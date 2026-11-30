@@ -25,7 +25,8 @@ pub fn parse(input: String) {
 pub fn pt_1(ranges: List(Range)) {
   use running_sum, Range(start:, end:) <- list.fold(ranges, 0)
   use running_sum, current_number <- list.fold(
-    list.range(start, end + 1),
+    int.range(from: start, to: end + 2, with: [], run: list.prepend)
+      |> list.reverse,
     running_sum,
   )
   case current_number |> split_into_halves {
@@ -50,7 +51,8 @@ fn split_into_halves(current_number: Int) -> Result(List(String), Nil) {
 pub fn pt_2(ranges: List(Range)) {
   use running_sum, Range(start:, end:) <- list.fold(ranges, 0)
   use running_sum, current_number <- list.fold(
-    list.range(start, end + 1),
+    int.range(from: start, to: end + 2, with: [], run: list.prepend)
+      |> list.reverse,
     running_sum,
   )
   case
@@ -73,9 +75,11 @@ pub fn pt_2(ranges: List(Range)) {
 fn split_into_groups(current_number: Int) -> List(List(List(String))) {
   let str = current_number |> int.to_string |> string.to_graphemes
   let len = str |> list.length()
-  list.map(list.range(0, len + 1), fn(grouping) {
-    str |> list.sized_chunk(grouping)
-  })
+  list.map(
+    int.range(from: 0, to: len + 2, with: [], run: list.prepend)
+      |> list.reverse,
+    fn(grouping) { str |> list.sized_chunk(grouping) },
+  )
   // |> echo as "splitting into groups"
 }
 

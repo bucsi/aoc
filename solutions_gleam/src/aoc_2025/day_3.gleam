@@ -47,7 +47,7 @@ fn max_joltage_loop(
     iv.slice(
       possible_digits,
       starting_position,
-      iv.length(possible_digits) - digits_to_still_fill - starting_position,
+      iv.size(possible_digits) - digits_to_still_fill - starting_position,
     )
     |> echo
   }
@@ -55,7 +55,7 @@ fn max_joltage_loop(
 
   let #(max, max_index) = sliced |> max
   let digits_selected = digits_selected |> iv.append(max)
-  case digits_selected |> iv.length {
+  case digits_selected |> iv.size {
     12 ->
       digits_selected
       |> iv.to_list

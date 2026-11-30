@@ -20,8 +20,14 @@ pub fn parse(input: String) {
 pub fn pt_1(input: helpers.ParsedGrid(String)) {
   let helpers.GridResult(word_search, rows, cols) = input
   {
-    use i <- list.map(list.range(0, rows))
-    use j <- list.map(list.range(0, cols))
+    use i <- list.map(
+      int.range(from: 0, to: rows + 1, with: [], run: list.prepend)
+      |> list.reverse,
+    )
+    use j <- list.map(
+      int.range(from: 0, to: cols + 1, with: [], run: list.prepend)
+      |> list.reverse,
+    )
     // echo #(
     //   "Checking coords",
     //   #(i, j),
@@ -137,8 +143,14 @@ fn diagonal_down_right(
 pub fn pt_2(input: helpers.ParsedGrid(String)) {
   let helpers.GridResult(word_search, rows, cols) = input
   {
-    use i <- list.map(list.range(0, rows))
-    use j <- list.map(list.range(0, cols))
+    use i <- list.map(
+      int.range(from: 0, to: rows + 1, with: [], run: list.prepend)
+      |> list.reverse,
+    )
+    use j <- list.map(
+      int.range(from: 0, to: cols + 1, with: [], run: list.prepend)
+      |> list.reverse,
+    )
     case word_search |> dict.get(Coord(i, j)) {
       Ok("A") -> find_mas(word_search, i, j)
       _ -> 0

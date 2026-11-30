@@ -53,10 +53,12 @@ pub fn parse(input: String) {
   let row_length = glearray.length(array |> at(0)) |> int.subtract(1)
 
   let start_coords =
-    list.range(0, array_length)
+    int.range(from: 0, to: array_length + 1, with: [], run: list.prepend)
+    |> list.reverse
     |> list.fold(#(-1, -1), fn(state, i) {
       let row = array |> at(i)
-      list.range(0, row_length)
+      int.range(from: 0, to: row_length + 1, with: [], run: list.prepend)
+      |> list.reverse
       |> list.fold(state, fn(state, j) {
         let item = row |> at(j)
         case item {
