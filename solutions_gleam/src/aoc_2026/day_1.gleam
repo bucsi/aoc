@@ -3,40 +3,47 @@ import gleam/function
 import gleam/int
 import gleam/list
 import gleam/string
+import helpers/extra_string
 import helpers/unsafe_int
 import helpers/unsafe_result
 
-pub fn parse(input: String) -> List(#(Int, Int)) {
+pub type ID {
+  ID(value: Int, occurences: Int)
+}
+
+pub fn parse(input: String) -> List(ID) {
   input
   |> string.split("\n")
-  |> list.filter(fn(s) { s != "" })
+  |> list.filter(extra_string.not_empty)
   |> list.map(unsafe_int.parse)
   |> list.group(function.identity)
-  |> dict.map_values(fn(_i, occurences) { occurences |> list.length })
-  |> echo as "counts"
+  |> dict.map_values(fn(_key, occurences) { occurences |> list.length })
   |> dict.to_list
+  |> list.map(fn(tpl) { ID(tpl.0, tpl.1) })
 }
 
-pub fn pt_1(input: List(#(Int, Int))) -> Int {
+pub fn pt_1(input: List(ID)) -> Int {
   input
   |> list.sort(fn(left, right) {
-    right.1
-    |> int.compare(left.1)
+    right.occurences
+    |> int.compare(left.occurences)
   })
-  |> list.take(3)
-  |> list.map(fn(tpl) { tpl.0 |> echo })
-  |> list.reduce(int.multiply)
-  |> unsafe_result.unwrap
+  |> first_3_multiplied
 }
 
-pub fn pt_2(input: List(#(Int, Int))) -> Int {
+pub fn pt_2(input: List(ID)) -> Int {
   input
   |> list.sort(fn(left, right) {
-    left.1
-    |> int.compare(right.1)
+    left.occurences
+    |> int.compare(right.occurences)
   })
+  |> first_3_multiplied
+}
+
+fn first_3_multiplied(input: List(ID)) -> Int {
+  input
   |> list.take(3)
-  |> list.map(fn(tpl) { tpl.0 |> echo })
+  |> list.map(fn(id) { id.value })
   |> list.reduce(int.multiply)
   |> unsafe_result.unwrap
 }
