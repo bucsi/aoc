@@ -1,5 +1,3 @@
-import gleam/dict
-import gleam/function
 import gleam/int
 import gleam/list
 import gleam/order.{Eq, Gt, Lt}
@@ -23,19 +21,6 @@ fn waypoint_to_int(w: Waypoint) -> Int {
     Green -> 3
     Blue -> 4
     Violet -> 5
-  }
-}
-
-fn int_to_waypoint(i: Int) -> Waypoint {
-  case i % 6 {
-    0 -> Red
-    1 -> Orange
-    2 -> Yellow
-    3 -> Green
-    4 -> Blue
-    5 -> Violet
-
-    _ -> panic as "i%6 was outside of 0..5"
   }
 }
 
@@ -68,9 +53,6 @@ fn perform(instructions: List(Waypoint)) -> State {
     let State(current_position, total_distance) = state
     let current_waypoint_int = waypoint_to_int(current_position)
     let next_waypoint_int = waypoint_to_int(next_waypoint)
-
-    // echo #(#(current_position), next_waypoint, total_distance)
-    // as "current, next, so far"
 
     case int.compare(current_waypoint_int, next_waypoint_int) {
       Eq -> State(next_waypoint, total_distance + 6)
