@@ -3,6 +3,7 @@ import gleam/dict
 import gleam/int
 import gleam/list
 import gleam/result
+import gleam/set
 import helpers
 
 pub type Cell {
@@ -10,7 +11,7 @@ pub type Cell {
   Empty
 }
 
-pub fn pt_1(input: String) -> Int {
+pub fn parse(input: String) -> List(helpers.Coord(Int)) {
   let helpers.GridResult(grid:, ..) =
     input
     |> helpers.parse_grid("\n", "", fn(cell) {
@@ -22,20 +23,23 @@ pub fn pt_1(input: String) -> Int {
       }
     })
 
-  let trees_only =
-    grid
-    |> dict.filter(fn(_coord, cell) {
-      case cell {
-        Tree -> True
-        _ -> False
-      }
-    })
+  grid
+  |> dict.filter(fn(_coord, cell) {
+    case cell {
+      Tree -> True
+      _ -> False
+    }
+  })
+  |> dict.keys
+}
 
-  trees_only
-  |> dict.fold(0, fn(acc, coord, _cell) {
+pub fn pt_1(trees: List(helpers.Coord(Int))) -> Int {
+  let trees_set = trees |> set.from_list
+  trees
+  |> list.fold(0, fn(acc, coord) {
     let same_row_trees =
-      trees_only
-      |> dict.filter(fn(candidate_coord, _cell) {
+      trees
+      |> list.filter(fn(candidate_coord) {
         case candidate_coord {
           helpers.Coord(x, y) if x == coord.x -> True
 
@@ -45,7 +49,6 @@ pub fn pt_1(input: String) -> Int {
 
     {
       same_row_trees
-      |> dict.keys
       |> list.map(fn(top_right) {
         let top_left = coord
         use <- bool.guard(when: top_right.y <= top_left.y, return: 0)
@@ -58,10 +61,10 @@ pub fn pt_1(input: String) -> Int {
         let bottom_right = top_right |> shift_down(by: side)
 
         case
-          trees_only |> dict.get(bottom_right),
-          trees_only |> dict.get(bottom_left)
+          trees_set |> set.contains(bottom_right),
+          trees_set |> set.contains(bottom_left)
         {
-          Ok(_), Ok(_) -> 1
+          True, True -> 1
           _, _ -> 0
         }
       })
@@ -88,6 +91,6 @@ pub fn shift_down(
   helpers.Coord(..p, x: p.x + amount)
 }
 
-pub fn pt_2(input: String) -> a {
+pub fn pt_2(trees: List(helpers.Coord(Int))) -> a {
   todo as "part 2 not implemented"
 }
